@@ -5,7 +5,7 @@ import lombok.Data;
 
 import java.time.LocalDateTime;
 
-@Data // Genera getters, setters y toString automáticamente con Lombok
+@Data // Genera getters, setters y toString automaticamente con Lombok
 public class CitaRequest {
 
     private Long clienteId; // Solo el ID del cliente
