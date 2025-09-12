@@ -1,15 +1,18 @@
-# Imagen base de Java 17
-FROM openjdk:17-jdk-slim
+# Usar imagen de Maven para construir
+FROM maven:3.9.0-eclipse-temurin-17 AS build
 
-# Directorio de trabajo dentro del contenedor
 WORKDIR /app
+COPY pom.xml .
+COPY src ./src
 
-# Copiar el archivo JAR que genera Maven
-COPY target/*.jar app.jar
+# Generar el JAR
+RUN mvn clean package -DskipTests
 
-# Puerto expuesto
+# Imagen final con JDK para ejecutar el JAR
+FROM eclipse-temurin:17-jdk
+
+WORKDIR /app
+COPY --from=build /app/target/*.jar app.jar
+
 EXPOSE 8080
-
-# Comando para ejecutar la app
-ENTRYPOINT ["java", "-jar", "app.jar"]
-
+ENTRYPOINT ["java","-jar","app.jar"]
