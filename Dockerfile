@@ -1,25 +1,19 @@
-# Etapa 1: construir el JAR
+# Etapa 1: Build
 FROM maven:3.9.11-eclipse-temurin-17 AS build
-
 WORKDIR /app
-
-# Copiamos pom y src
 COPY pom.xml .
 COPY src ./src
-
-# Construimos el JAR
 RUN mvn clean package -DskipTests
 
-# Etapa 2: ejecutar la app
+# Etapa 2: Ejecutar
 FROM eclipse-temurin:17-jre-alpine
-
 WORKDIR /app
 
-# Copiamos el JAR generado
-COPY --from=build /app/target/*.jar app.jar
+# Copiar JAR generado (nombre exacto)
+COPY --from=build /app/target/mastertattoo3-0.0.1-SNAPSHOT.jar app.jar
 
-# Exponemos puerto de Spring Boot
+# Exponer puerto
 EXPOSE 8080
 
-# Comando para ejecutar la app
+# Comando para ejecutar
 ENTRYPOINT ["java","-jar","app.jar"]
