@@ -1,27 +1,24 @@
-# Etapa 1: Construir la aplicación
-FROM maven:3.9.3-eclipse-temurin-17 AS build
+# Etapa 1: construir el JAR
+FROM maven:3.9.11-eclipse-temurin-17 AS build
 
 WORKDIR /app
 
-# Copiar pom.xml y descargar dependencias primero (caching)
+# Copiamos pom y src
 COPY pom.xml .
-RUN mvn dependency:go-offline -B
-
-# Copiar el resto del proyecto
 COPY src ./src
 
-# Generar el JAR
+# Construimos el JAR
 RUN mvn clean package -DskipTests
 
-# Etapa 2: Ejecutar la aplicación
+# Etapa 2: ejecutar la app
 FROM eclipse-temurin:17-jre-alpine
 
 WORKDIR /app
 
-# Copiar el JAR generado
+# Copiamos el JAR generado
 COPY --from=build /app/target/*.jar app.jar
 
-# Exponer el puerto que usa tu backend
+# Exponemos puerto de Spring Boot
 EXPOSE 8080
 
 # Comando para ejecutar la app
